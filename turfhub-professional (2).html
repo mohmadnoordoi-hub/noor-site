@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TurfHub - Premium Cricket Ground Booking Platform</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'DM Sans', sans-serif;
+        }
+        
+        h1, h2, h3, h4, h5, h6, .heading {
+            font-family: 'Sora', sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0a0f1e;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1f2e;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #059669;
+        }
+        
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1));
+            border: 2px solid transparent;
+            border-radius: 16px;
+        }
+        
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            padding: 2px;
+            background: linear-gradient(145deg, #10b981, #3b82f6);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+        
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(16, 185, 129, 0.6);
+            }
+        }
+        
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .slot-available {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .slot-peak {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .slot-booked {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .premium-card {
+            background: linear-gradient(145deg, rgba(26, 31, 46, 0.9), rgba(16, 20, 35, 0.95));
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .premium-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .premium-card:hover::before {
+            left: 100%;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .image-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1f2e 0%, #0a0f1e 100%);
+        }
+        
+        .image-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(10, 15, 30, 0.9) 0%, transparent 50%);
+            z-index: 1;
+        }
+        
+        .payment-modal {
+            animation: modalSlideUp 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .notification {
+            animation: slideInRight 0.4s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .loader {
+            border: 3px solid rgba(16, 185, 129, 0.2);
+            border-top: 3px solid #10b981;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // SVG Icons
+        const Icons = {
+            Calendar: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+            ),
+            Clock: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+            ),
+            MapPin: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+            ),
+            Users: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+            ),
+            X: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            ),
+            Plus: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+            ),
+            Minus: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+            ),
+            Search: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            ),
+            Star: ({ size = 24, className = "", filled = false }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+            ),
+            Shield: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+            ),
+            CreditCard: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                    <line x1="1" y1="10" x2="23" y2="10"></line>
+                </svg>
+            ),
+            Check: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            ),
+            TrendingUp: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                    <polyline points="17 6 23 6 23 12"></polyline>
+                </svg>
+            ),
+            Zap: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+            ),
+        };
+
+        // Real Turf Data with Unsplash Images
+        const initialTurfs = [
+            {
+                id: 1,
+                name: "Elite Cricket Stadium",
+                location: "Andheri West, Mumbai",
+                address: "Plot No. 45, Veera Desai Road, Andheri West, Mumbai - 400053",
+                pricePerHour: 2500,
+                peakPricePerHour: 4000,
+                image: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=800&q=80",
+                rating: 4.8,
+                reviews: 234,
+                facilities: ["Professional Floodlights", "Secured Parking", "Air-Conditioned Changing Rooms", "First Aid", "Live Scoring System"],
+                amenities: ["WiFi", "Cafeteria", "Equipment Store", "Washrooms"],
+                dimensions: "85m x 75m",
+                pitch: "Artificial Turf - Premium Grade",
+                capacity: 22,
+                availability: true,
+                verified: true,
+                featured: true
+            },
+            {
+                id: 2,
+                name: "Champions Sports Arena",
+                location: "Bandra East, Mumbai",
+                address: "Linking Road Extension, Bandra East, Mumbai - 400051",
+                pricePerHour: 2000,
+                peakPricePerHour: 3200,
+                image: "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=800&q=80",
+                rating: 4.9,
+                reviews: 456,
+                facilities: ["Premium Floodlights", "Covered Pavilion", "Modern Changing Rooms", "Water Coolers", "Scoreboard"],
+                amenities: ["Parking", "Cafeteria", "Medical Kit", "Lockers"],
+                dimensions: "80m x 70m",
+                pitch: "Hybrid Turf",
+                capacity: 22,
+                availability: true,
+                verified: true,
+                featured: true
+            },
+            {
+                id: 3,
+                name: "Green Valley Cricket Ground",
+                location: "Powai, Mumbai",
+                address: "Hiranandani Gardens, Powai, Mumbai - 400076",
+                pricePerHour: 3000,
+                peakPricePerHour: 4500,
+                image: "https://images.unsplash.com/photo-1624526267942-ab0ff8a3e972?w=800&q=80",
+                rating: 4.7,
+                reviews: 189,
+                facilities: ["HD Floodlights", "VIP Seating", "Premium Changing Rooms", "Shower Facilities", "Digital Scoreboard"],
+                amenities: ["Valet Parking", "Restaurant", "Pro Shop", "Physiotherapy Room"],
+                dimensions: "90m x 80m",
+                pitch: "Premium Natural Turf",
+                capacity: 22,
+                availability: true,
+                verified: true,
+                featured: false
+            },
+            {
+                id: 4,
+                name: "Suburban Sports Complex",
+                location: "Goregaon, Mumbai",
+                address: "Film City Road, Goregaon East, Mumbai - 400063",
+                pricePerHour: 1800,
+                peakPricePerHour: 2800,
+                image: "https://images.unsplash.com/photo-1512719994953-eabf50895df7?w=800&q=80",
+                rating: 4.5,
+                reviews: 167,
+                facilities: ["Standard Floodlights", "Basic Changing Room", "Parking Area", "Drinking Water"],
+                amenities: ["Parking", "Snack Counter", "Basic Washrooms"],
+                dimensions: "75m x 65m",
+                pitch: "Artificial Turf",
+                capacity: 22,
+                availability: false,
+                verified: true,
+                featured: false
+            },
+            {
+                id: 5,
+                name: "Coastal Cricket Hub",
+                location: "Worli, Mumbai",
+                address: "Worli Sea Face, Worli, Mumbai - 400018",
+                pricePerHour: 3500,
+                peakPricePerHour: 5000,
+                image: "https://images.unsplash.com/photo-1589487391730-58f20eb2c308?w=800&q=80",
+                rating: 4.9,
+                reviews: 312,
+                facilities: ["Professional LED Lights", "Club House", "Luxury Changing Rooms", "Spa & Shower", "Live Streaming Setup"],
+                amenities: ["Premium Parking", "Fine Dining", "Lounge", "Equipment Rental", "Coaching Available"],
+                dimensions: "95m x 85m",
+                pitch: "International Grade Turf",
+                capacity: 22,
+                availability: true,
+                verified: true,
+                featured: true
+            },
+            {
+                id: 6,
+                name: "Sportsplex Cricket Arena",
+                location: "Thane West, Mumbai",
+                address: "Ghodbunder Road, Thane West - 400607",
+                pricePerHour: 2200,
+                peakPricePerHour: 3500,
+                image: "https://images.unsplash.com/photo-1533046860289-a15e3f0d3179?w=800&q=80",
+                rating: 4.6,
+                reviews: 203,
+                facilities: ["Quality Floodlights", "Indoor Waiting Area", "Changing Facilities", "Practice Nets", "Electronic Scoreboard"],
+                amenities: ["Two-Wheeler & Car Parking", "Cafe", "Equipment Store", "First Aid"],
+                dimensions: "82m x 72m",
+                pitch: "Synthetic Turf",
+                capacity: 22,
+                availability: true,
+                verified: true,
+                featured: false
+            }
+        ];
+
+        const timeSlots = [
+            "06:00 AM", "07:00 AM", "08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM",
+            "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM",
+            "06:00 PM", "07:00 PM", "08:00 PM", "09:00 PM", "10:00 PM", "11:00 PM"
+        ];
+
+        const peakHours = ["06:00 PM", "07:00 PM", "08:00 PM", "09:00 PM", "10:00 PM"];
+
+        const equipmentOptions = [
+            { id: 1, name: "Professional Cricket Bat", brand: "MRF Genius", price: 300, icon: "🏏", image: "https://images.unsplash.com/photo-1593766787879-e8c78e01cec0?w=200&q=80" },
+            { id: 2, name: "Leather Cricket Ball", brand: "SG Test", price: 200, icon: "🔴", image: "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=200&q=80" },
+            { id: 3, name: "Complete Stumps Set", brand: "Pro Grade", price: 150, icon: "📍", image: "https://images.unsplash.com/photo-1628779238066-c557c2c3d4aa?w=200&q=80" },
+            { id: 4, name: "Professional Batting Pads", brand: "SS Ton", price: 250, icon: "🦵", image: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=200&q=80" },
+            { id: 5, name: "Safety Helmet", brand: "Masuri Elite", price: 200, icon: "🪖", image: "https://images.unsplash.com/photo-1578932750294-f5075e85f44a?w=200&q=80" },
+            { id: 6, name: "Wicket Keeping Gloves", brand: "Kookaburra", price: 280, icon: "🧤", image: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=200&q=80" }
+        ];
+
+        // Main App Component
+        const TurfBookingApp = () => {
+            const [view, setView] = useState('user');
+            const [turfs, setTurfs] = useState(initialTurfs);
+            const [selectedTurf, setSelectedTurf] = useState(null);
+            const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+            const [selectedSlot, setSelectedSlot] = useState(null);
+            const [selectedSlots, setSelectedSlots] = useState([]);
+            const [bookedSlots, setBookedSlots] = useState({});
+            const [searchTerm, setSearchTerm] = useState('');
+            const [priceFilter, setPriceFilter] = useState('all');
+            const [locationFilter, setLocationFilter] = useState('all');
+            const [selectedEquipment, setSelectedEquipment] = useState({});
+            const [teamMembers, setTeamMembers] = useState(11);
+            const [bookings, setBookings] = useState([]);
+            const [showPaymentModal, setShowPaymentModal] = useState(false);
+            const [paymentProcessing, setPaymentProcessing] = useState(false);
+            const [notifications, setNotifications] = useState([]);
+            const [userName, setUserName] = useState('Rahul Sharma');
+            const [userPhone, setUserPhone] = useState('');
+            const [userEmail, setUserEmail] = useState('');
+
+            // Calculate total price
+            const calculateTotal = () => {
+                if (!selectedTurf || selectedSlots.length === 0) return 0;
+                
+                // Calculate base price for all selected slots
+                let basePrice = 0;
+                selectedSlots.forEach(slot => {
+                    const isPeak = peakHours.includes(slot);
+                    basePrice += isPeak ? selectedTurf.peakPricePerHour : selectedTurf.pricePerHour;
+                });
+                
+                const equipmentTotal = Object.values(selectedEquipment).reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                const platformFee = Math.round((basePrice + equipmentTotal) * 0.02);
+                const gst = Math.round((basePrice + equipmentTotal) * 0.18);
+                return basePrice + equipmentTotal + platformFee + gst;
+            };
+
+            // Toggle slot selection
+            const toggleSlotSelection = (slot) => {
+                if (selectedSlots.includes(slot)) {
+                    setSelectedSlots(selectedSlots.filter(s => s !== slot));
+                } else {
+                    setSelectedSlots([...selectedSlots, slot]);
+                }
+            };
+
+            // Add notification
+            const addNotification = (message, type = 'success') => {
+                const id = Date.now();
+                setNotifications(prev => [...prev, { id, message, type }]);
+                setTimeout(() => {
+                    setNotifications(prev => prev.filter(n => n.id !== id));
+                }, 4000);
+            };
+
+            // Razorpay Payment Integration
+            const initiatePayment = () => {
+                if (!userPhone || !userEmail) {
+                    addNotification('Please enter your phone number and email', 'error');
+                    return;
+                }
+
+                setPaymentProcessing(true);
+                setShowPaymentModal(false);
+                
+                // Real Razorpay Integration
+                const options = {
+                    key: "rzp_test_1DP5mmOlF5G5ag", // Test key - replace with your live key for production
+                    amount: calculateTotal() * 100, // Amount in paise
+                    currency: "INR",
+                    name: "TurfHub",
+                    description: `${selectedTurf.name} - ${selectedSlots.length} Hour${selectedSlots.length > 1 ? 's' : ''}`,
+                    image: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=100&q=80",
+                    handler: function (response) {
+                        handleBookingSuccess(response.razorpay_payment_id);
+                    },
+                    prefill: {
+                        name: userName,
+                        email: userEmail,
+                        contact: userPhone
+                    },
+                    theme: {
+                        color: "#10b981"
+                    },
+                    modal: {
+                        ondismiss: function() {
+                            setPaymentProcessing(false);
+                            addNotification('Payment cancelled', 'error');
+                        }
+                    }
+                };
+
+                try {
+                    const rzp = new Razorpay(options);
+                    rzp.on('payment.failed', function (response){
+                        setPaymentProcessing(false);
+                        addNotification('Payment failed. Please try again.', 'error');
+                    });
+                    rzp.open();
+                } catch (error) {
+                    setPaymentProcessing(false);
+                    addNotification('Payment gateway error. Please try again.', 'error');
+                }
+            };
+
+            // Handle successful booking
+            const handleBookingSuccess = (paymentId) => {
+                const booking = {
+                    id: Date.now(),
+                    bookingId: `TH${Date.now().toString().slice(-8)}`,
+                    paymentId: paymentId,
+                    turfId: selectedTurf.id,
+                    turfName: selectedTurf.name,
+                    turfImage: selectedTurf.image,
+                    turfLocation: selectedTurf.location,
+                    date: selectedDate,
+                    slots: [...selectedSlots], // Store all selected slots
+                    slotsDisplay: selectedSlots.join(', '),
+                    duration: selectedSlots.length,
+                    equipment: { ...selectedEquipment },
+                    totalPrice: calculateTotal(),
+                    teamMembers,
+                    pricePerMember: (calculateTotal() / teamMembers).toFixed(2),
+                    status: 'confirmed',
+                    userName,
+                    userPhone,
+                    userEmail,
+                    bookedAt: new Date().toLocaleString(),
+                    timestamp: Date.now()
+                };
+
+                setBookings([...bookings, booking]);
+                
+                // Mark all selected slots as booked
+                const newBookedSlots = { ...bookedSlots };
+                selectedSlots.forEach(slot => {
+                    newBookedSlots[`${selectedTurf.id}-${selectedDate}-${slot}`] = true;
+                });
+                setBookedSlots(newBookedSlots);
+                
+                setSelectedTurf(null);
+                setSelectedSlots([]);
+                setSelectedSlot(null);
+                setSelectedEquipment({});
+                setUserPhone('');
+                setUserEmail('');
+                setPaymentProcessing(false);
+                
+                addNotification(`🎉 Booking Confirmed! Booking ID: ${booking.bookingId}`, 'success');
+            };
+
+            // Toggle equipment
+            const toggleEquipment = (equipment) => {
+                if (selectedEquipment[equipment.id]) {
+                    const newEquipment = { ...selectedEquipment };
+                    delete newEquipment[equipment.id];
+                    setSelectedEquipment(newEquipment);
+                } else {
+                    setSelectedEquipment({
+                        ...selectedEquipment,
+                        [equipment.id]: { ...equipment, quantity: 1 }
+                    });
+                }
+            };
+
+            // Update equipment quantity
+            const updateEquipmentQuantity = (equipmentId, delta) => {
+                const newQuantity = (selectedEquipment[equipmentId]?.quantity || 0) + delta;
+                if (newQuantity <= 0) {
+                    const newEquipment = { ...selectedEquipment };
+                    delete newEquipment[equipmentId];
+                    setSelectedEquipment(newEquipment);
+                } else {
+                    setSelectedEquipment({
+                        ...selectedEquipment,
+                        [equipmentId]: { ...selectedEquipment[equipmentId], quantity: newQuantity }
+                    });
+                }
+            };
+
+            // Filter turfs
+            const filteredTurfs = turfs.filter(turf => {
+                const matchesSearch = turf.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                    turf.location.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesPrice = priceFilter === 'all' ||
+                                    (priceFilter === 'budget' && turf.pricePerHour < 2000) ||
+                                    (priceFilter === 'premium' && turf.pricePerHour >= 2000 && turf.pricePerHour < 3000) ||
+                                    (priceFilter === 'luxury' && turf.pricePerHour >= 3000);
+                const matchesLocation = locationFilter === 'all' || turf.location.includes(locationFilter);
+                return matchesSearch && matchesPrice && matchesLocation;
+            });
+
+            // Check slot status
+            const isSlotBooked = (turfId, date, slot) => {
+                return bookedSlots[`${turfId}-${date}-${slot}`] || false;
+            };
+
+            // Get stats
+            const getTotalRevenue = () => bookings.reduce((sum, booking) => sum + booking.totalPrice, 0);
+            const getTodayBookings = () => {
+                const today = new Date().toISOString().split('T')[0];
+                return bookings.filter(b => b.date === today);
+            };
+
+            // Render User View
+            const renderUserView = () => (
+                <div className="space-y-8 fade-in">
+                    {/* Hero Section */}
+                    <div className="relative overflow-hidden rounded-3xl p-12" style={{
+                        background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%)',
+                        border: '1px solid rgba(16, 185, 129, 0.2)'
+                    }}>
+                        <div className="relative z-10">
+                            <h1 className="heading text-5xl font-bold mb-4 bg-gradient-to-r from-green-400 to-blue-500 bg-clip-text text-transparent">
+                                Book Your Perfect Cricket Ground
+                            </h1>
+                            <p className="text-xl text-gray-300 mb-6">Premium turfs across Mumbai • Real-time availability • Instant confirmation</p>
+                            <div className="flex flex-wrap gap-4">
+                                <div className="badge" style={{background: 'rgba(16, 185, 129, 0.2)', color: '#10b981'}}>
+                                    <Icons.Shield size={16} className="mr-2" />
+                                    100% Verified
+                                </div>
+                                <div className="badge" style={{background: 'rgba(59, 130, 246, 0.2)', color: '#3b82f6'}}>
+                                    <Icons.Zap size={16} className="mr-2" />
+                                    Instant Booking
+                                </div>
+                                <div className="badge" style={{background: 'rgba(245, 158, 11, 0.2)', color: '#f59e0b'}}>
+                                    <Icons.Star size={16} className="mr-2" filled />
+                                    4.8+ Rating
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Search and Filters */}
+                    <div className="grid md:grid-cols-12 gap-4">
+                        <div className="md:col-span-5 relative">
+                            <Icons.Search className="absolute left-4 top-4 text-gray-400" size={20} />
+                            <input
+                                type="text"
+                                placeholder="Search by name or location..."
+                                className="w-full pl-12 pr-4 py-4 rounded-2xl glassmorphism text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+                        <div className="md:col-span-3">
+                            <select
+                                className="w-full px-4 py-4 rounded-2xl glassmorphism text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                                value={priceFilter}
+                                onChange={(e) => setPriceFilter(e.target.value)}
+                            >
+                                <option value="all">All Price Ranges</option>
+                                <option value="budget">Budget (Under ₹2000)</option>
+                                <option value="premium">Premium (₹2000-₹3000)</option>
+                                <option value="luxury">Luxury (₹3000+)</option>
+                            </select>
+                        </div>
+                        <div className="md:col-span-4">
+                            <select
+                                className="w-full px-4 py-4 rounded-2xl glassmorphism text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                                value={locationFilter}
+                                onChange={(e) => setLocationFilter(e.target.value)}
+                            >
+                                <option value="all">All Locations</option>
+                                <option value="Andheri">Andheri</option>
+                                <option value="Bandra">Bandra</option>
+                                <option value="Powai">Powai</option>
+                                <option value="Goregaon">Goregaon</option>
+                                <option value="Worli">Worli</option>
+                                <option value="Thane">Thane</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* Turf Listings */}
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {filteredTurfs.map(turf => (
+                            <div key={turf.id} className="premium-card hover-lift">
+                                {/* Image */}
+                                <div className="image-container">
+                                    <img src={turf.image} alt={turf.name} className="w-full h-full object-cover" />
+                                    <div className="image-overlay"></div>
+                                    {turf.featured && (
+                                        <div className="absolute top-4 left-4 z-10 badge" style={{background: '#f59e0b', color: '#fff'}}>
+                                            <Icons.Star size={14} className="mr-1" filled />
+                                            Featured
+                                        </div>
+                                    )}
+                                    {turf.verified && (
+                                        <div className="absolute top-4 right-4 z-10 badge" style={{background: '#10b981', color: '#fff'}}>
+                                            <Icons.Shield size={14} className="mr-1" />
+                                            Verified
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Content */}
+                                <div className="p-6">
+                                    <h3 className="heading text-xl font-bold mb-2 text-white">{turf.name}</h3>
+                                    <div className="flex items-center text-sm mb-3 text-gray-400">
+                                        <Icons.MapPin size={16} className="mr-1 text-green-500" />
+                                        {turf.location}
+                                    </div>
+
+                                    {/* Rating */}
+                                    <div className="flex items-center mb-4">
+                                        <div className="flex items-center mr-4">
+                                            <Icons.Star size={16} className="text-yellow-500 mr-1" filled />
+                                            <span className="text-white font-semibold">{turf.rating}</span>
+                                            <span className="text-gray-400 text-sm ml-1">({turf.reviews} reviews)</span>
+                                        </div>
+                                        {turf.availability ? (
+                                            <span className="text-green-500 text-sm flex items-center">
+                                                <span className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
+                                                Available Now
+                                            </span>
+                                        ) : (
+                                            <span className="text-red-500 text-sm flex items-center">
+                                                <span className="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
+                                                Maintenance
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {/* Price */}
+                                    <div className="flex items-center justify-between mb-4 p-4 rounded-xl" style={{background: 'rgba(16, 185, 129, 0.1)'}}>
+                                        <div>
+                                            <div className="text-3xl font-bold text-green-500">₹{turf.pricePerHour}</div>
+                                            <div className="text-sm text-gray-400">per hour</div>
+                                        </div>
+                                        <div className="text-right">
+                                            <div className="text-sm text-gray-400">Peak Hours</div>
+                                            <div className="text-xl font-semibold text-yellow-500">₹{turf.peakPricePerHour}</div>
+                                        </div>
+                                    </div>
+
+                                    {/* Facilities */}
+                                    <div className="mb-4">
+                                        <div className="text-xs font-semibold text-gray-400 mb-2">TOP FACILITIES</div>
+                                        <div className="flex flex-wrap gap-2">
+                                            {turf.facilities.slice(0, 3).map((facility, idx) => (
+                                                <span key={idx} className="text-xs px-3 py-1 rounded-full" style={{background: 'rgba(59, 130, 246, 0.2)', color: '#3b82f6'}}>
+                                                    {facility}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Book Button */}
+                                    <button
+                                        onClick={() => turf.availability && setSelectedTurf(turf)}
+                                        disabled={!turf.availability}
+                                        className={`w-full py-4 rounded-xl font-semibold transition-all ${
+                                            turf.availability
+                                                ? 'bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white shadow-lg hover:shadow-xl'
+                                                : 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                                        }`}
+                                    >
+                                        {turf.availability ? 'Book Now →' : 'Under Maintenance'}
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Booking Modal */}
+                    {selectedTurf && (
+                        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4" style={{overflowY: 'auto'}}>
+                            <div className="premium-card payment-modal max-w-6xl w-full max-h-[95vh] overflow-y-auto">
+                                <div className="sticky top-0 z-10 p-6 glassmorphism flex justify-between items-center">
+                                    <h2 className="heading text-3xl font-bold text-white">Complete Your Booking</h2>
+                                    <button onClick={() => setSelectedTurf(null)} className="text-gray-400 hover:text-white transition">
+                                        <Icons.X size={28} />
+                                    </button>
+                                </div>
+
+                                <div className="p-6 grid lg:grid-cols-5 gap-8">
+                                    {/* Left Section */}
+                                    <div className="lg:col-span-3 space-y-6">
+                                        {/* Turf Details */}
+                                        <div className="glassmorphism rounded-2xl p-6">
+                                            <div className="flex gap-4 mb-4">
+                                                <img src={selectedTurf.image} alt={selectedTurf.name} className="w-32 h-32 object-cover rounded-xl" />
+                                                <div className="flex-1">
+                                                    <h3 className="heading text-2xl font-bold text-white mb-2">{selectedTurf.name}</h3>
+                                                    <div className="flex items-center text-gray-400 mb-2">
+                                                        <Icons.MapPin size={16} className="mr-1 text-green-500" />
+                                                        {selectedTurf.location}
+                                                    </div>
+                                                    <div className="flex items-center">
+                                                        <Icons.Star size={16} className="text-yellow-500 mr-1" filled />
+                                                        <span className="text-white font-semibold">{selectedTurf.rating}</span>
+                                                        <span className="text-gray-400 text-sm ml-1">({selectedTurf.reviews} reviews)</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-4 text-sm">
+                                                <div>
+                                                    <div className="text-gray-400">Pitch Type</div>
+                                                    <div className="text-white font-semibold">{selectedTurf.pitch}</div>
+                                                </div>
+                                                <div>
+                                                    <div className="text-gray-400">Dimensions</div>
+                                                    <div className="text-white font-semibold">{selectedTurf.dimensions}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* User Details */}
+                                        <div className="glassmorphism rounded-2xl p-6">
+                                            <h4 className="heading text-xl font-bold text-white mb-4">Your Details</h4>
+                                            <div className="space-y-4">
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-gray-400 mb-2">Full Name</label>
+                                                    <input
+                                                        type="text"
+                                                        value={userName}
+                                                        onChange={(e) => setUserName(e.target.value)}
+                                                        className="w-full px-4 py-3 rounded-xl glassmorphism text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                                                        placeholder="Enter your name"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-gray-400 mb-2">Phone Number</label>
+                                                    <input
+                                                        type="tel"
+                                                        value={userPhone}
+                                                        onChange={(e) => setUserPhone(e.target.value)}
+                                                        className="w-full px-4 py-3 rounded-xl glassmorphism text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                                                        placeholder="+91 XXXXX XXXXX"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-gray-400 mb-2">Email Address</label>
+                                                    <input
+                                                        type="email"
+                                                        value={userEmail}
+                                                        onChange={(e) => setUserEmail(e.target.value)}
+                                                        className="w-full px-4 py-3 rounded-xl glassmorphism text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                                                        placeholder="your.email@example.com"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Date Selection */}
+                                        <div className="glassmorphism rounded-2xl p-6">
+                                            <label className="block text-xl heading font-bold text-white mb-4">Select Date</label>
+                                            <input
+                                                type="date"
+                                                className="w-full px-4 py-4 rounded-xl glassmorphism text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                                                value={selectedDate}
+                                                min={new Date().toISOString().split('T')[0]}
+                                                onChange={(e) => setSelectedDate(e.target.value)}
+                                            />
+                                        </div>
+
+                                        {/* Time Slots */}
+                                        <div className="glassmorphism rounded-2xl p-6">
+                                            <div className="flex justify-between items-center mb-4">
+                                                <label className="block text-xl heading font-bold text-white">Select Time Slots</label>
+                                                {selectedSlots.length > 0 && (
+                                                    <div className="badge" style={{background: 'rgba(16, 185, 129, 0.2)', color: '#10b981'}}>
+                                                        {selectedSlots.length} Hour{selectedSlots.length > 1 ? 's' : ''} Selected
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="text-sm text-gray-400 mb-4">
+                                                💡 Click multiple slots to book for more than 1 hour
+                                            </div>
+                                            <div className="grid grid-cols-3 md:grid-cols-4 gap-3">
+                                                {timeSlots.map(slot => {
+                                                    const isPeak = peakHours.includes(slot);
+                                                    const isBooked = isSlotBooked(selectedTurf.id, selectedDate, slot);
+                                                    const isSelected = selectedSlots.includes(slot);
+
+                                                    return (
+                                                        <button
+                                                            key={slot}
+                                                            onClick={() => !isBooked && toggleSlotSelection(slot)}
+                                                            disabled={isBooked}
+                                                            className={`p-4 rounded-xl font-semibold transition-all ${
+                                                                isBooked
+                                                                    ? 'slot-booked cursor-not-allowed opacity-50'
+                                                                    : isSelected
+                                                                    ? 'slot-available ring-2 ring-green-400 shadow-lg'
+                                                                    : isPeak
+                                                                    ? 'slot-peak hover:shadow-lg'
+                                                                    : 'glassmorphism hover:bg-white/10'
+                                                            }`}
+                                                        >
+                                                            <div className="text-sm font-bold">{slot}</div>
+                                                            {isPeak && <div className="text-xs mt-1">Peak Hour</div>}
+                                                            {isBooked && <div className="text-xs mt-1">Booked</div>}
+                                                            {isSelected && <div className="text-xs mt-1">✓ Selected</div>}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        {/* Equipment Rental */}
+                                        <div className="glassmorphism rounded-2xl p-6">
+                                            <label className="block text-xl heading font-bold text-white mb-4">Add Equipment (Optional)</label>
+                                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                                {equipmentOptions.map(equipment => {
+                                                    const isSelected = selectedEquipment[equipment.id];
+                                                    return (
+                                                        <div key={equipment.id} className={`rounded-xl p-4 cursor-pointer transition-all ${
+                                                            isSelected ? 'ring-2 ring-green-500 bg-green-500/10' : 'glassmorphism hover:bg-white/5'
+                                                        }`}>
+                                                            <div className="flex items-center justify-between mb-3">
+                                                                <span className="text-3xl">{equipment.icon}</span>
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={isSelected}
+                                                                    onChange={() => toggleEquipment(equipment)}
+                                                                    className="w-5 h-5 accent-green-500"
+                                                                />
+                                                            </div>
+                                                            <div className="text-sm font-semibold text-white mb-1">{equipment.name}</div>
+                                                            <div className="text-xs text-gray-400 mb-2">{equipment.brand}</div>
+                                                            <div className="text-green-500 font-bold">₹{equipment.price}</div>
+                                                            {isSelected && (
+                                                                <div className="flex items-center gap-2 mt-3">
+                                                                    <button
+                                                                        onClick={(e) => { e.stopPropagation(); updateEquipmentQuantity(equipment.id, -1); }}
+                                                                        className="bg-red-500 p-2 rounded-lg hover:bg-red-600 transition"
+                                                                    >
+                                                                        <Icons.Minus size={14} />
+                                                                    </button>
+                                                                    <span className="font-bold text-white flex-1 text-center">{selectedEquipment[equipment.id].quantity}</span>
+                                                                    <button
+                                                                        onClick={(e) => { e.stopPropagation(); updateEquipmentQuantity(equipment.id, 1); }}
+                                                                        className="bg-green-500 p-2 rounded-lg hover:bg-green-600 transition"
+                                                                    >
+                                                                        <Icons.Plus size={14} />
+                                                                    </button>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        {/* Team Members */}
+                                        <div className="glassmorphism rounded-2xl p-6">
+                                            <label className="block text-xl heading font-bold text-white mb-4">Team Size</label>
+                                            <div className="flex items-center justify-center gap-6">
+                                                <button
+                                                    onClick={() => setTeamMembers(Math.max(1, teamMembers - 1))}
+                                                    className="bg-red-500 p-4 rounded-xl hover:bg-red-600 transition"
+                                                >
+                                                    <Icons.Minus size={24} />
+                                                </button>
+                                                <div className="text-center">
+                                                    <div className="text-5xl font-bold text-white">{teamMembers}</div>
+                                                    <div className="text-sm text-gray-400 mt-1">Players</div>
+                                                </div>
+                                                <button
+                                                    onClick={() => setTeamMembers(teamMembers + 1)}
+                                                    className="bg-green-500 p-4 rounded-xl hover:bg-green-600 transition"
+                                                >
+                                                    <Icons.Plus size={24} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Right Section - Price Summary */}
+                                    <div className="lg:col-span-2">
+                                        <div className="sticky top-24 glassmorphism rounded-2xl p-6">
+                                            <h4 className="heading text-2xl font-bold text-white mb-6">Booking Summary</h4>
+                                            
+                                            {selectedSlots.length > 0 ? (
+                                                <div className="space-y-4">
+                                                    {/* Slot-wise Breakdown */}
+                                                    {selectedSlots.map((slot, index) => {
+                                                        const isPeak = peakHours.includes(slot);
+                                                        const price = isPeak ? selectedTurf.peakPricePerHour : selectedTurf.pricePerHour;
+                                                        return (
+                                                            <div key={slot} className="flex justify-between text-gray-300">
+                                                                <span>Slot {index + 1}: {slot} {isPeak && '(Peak)'}</span>
+                                                                <span className="font-semibold">₹{price}</span>
+                                                            </div>
+                                                        );
+                                                    })}
+
+                                                    {/* Equipment */}
+                                                    {Object.values(selectedEquipment).map(item => (
+                                                        <div key={item.id} className="flex justify-between text-gray-300">
+                                                            <span>{item.name} × {item.quantity}</span>
+                                                            <span className="font-semibold">₹{item.price * item.quantity}</span>
+                                                        </div>
+                                                    ))}
+
+                                                    <div className="border-t border-gray-700 my-4"></div>
+
+                                                    {/* Subtotal */}
+                                                    <div className="flex justify-between text-gray-300">
+                                                        <span>Subtotal ({selectedSlots.length} Hour{selectedSlots.length > 1 ? 's' : ''})</span>
+                                                        <span className="font-semibold">
+                                                            ₹{selectedSlots.reduce((sum, slot) => {
+                                                                const isPeak = peakHours.includes(slot);
+                                                                return sum + (isPeak ? selectedTurf.peakPricePerHour : selectedTurf.pricePerHour);
+                                                            }, 0) + Object.values(selectedEquipment).reduce((sum, item) => sum + (item.price * item.quantity), 0)}
+                                                        </span>
+                                                    </div>
+
+                                                    {/* Platform Fee */}
+                                                    <div className="flex justify-between text-gray-300 text-sm">
+                                                        <span>Platform Fee (2%)</span>
+                                                        <span>₹{Math.round((selectedSlots.reduce((sum, slot) => {
+                                                            const isPeak = peakHours.includes(slot);
+                                                            return sum + (isPeak ? selectedTurf.peakPricePerHour : selectedTurf.pricePerHour);
+                                                        }, 0) + Object.values(selectedEquipment).reduce((sum, item) => sum + (item.price * item.quantity), 0)) * 0.02)}</span>
+                                                    </div>
+
+                                                    {/* GST */}
+                                                    <div className="flex justify-between text-gray-300 text-sm">
+                                                        <span>GST (18%)</span>
+                                                        <span>₹{Math.round((selectedSlots.reduce((sum, slot) => {
+                                                            const isPeak = peakHours.includes(slot);
+                                                            return sum + (isPeak ? selectedTurf.peakPricePerHour : selectedTurf.pricePerHour);
+                                                        }, 0) + Object.values(selectedEquipment).reduce((sum, item) => sum + (item.price * item.quantity), 0)) * 0.18)}</span>
+                                                    </div>
+
+                                                    <div className="border-t border-gray-700 my-4"></div>
+
+                                                    {/* Total */}
+                                                    <div className="flex justify-between items-center">
+                                                        <span className="text-xl font-bold text-white">Total Amount</span>
+                                                        <span className="text-3xl font-bold text-green-500">₹{calculateTotal()}</span>
+                                                    </div>
+
+                                                    {/* Split Payment */}
+                                                    <div className="bg-blue-500/10 rounded-xl p-4 border border-blue-500/30">
+                                                        <div className="flex justify-between items-center">
+                                                            <div className="flex items-center">
+                                                                <Icons.Users size={20} className="text-blue-400 mr-2" />
+                                                                <span className="text-blue-400 font-semibold">Per Person</span>
+                                                            </div>
+                                                            <span className="text-2xl font-bold text-blue-400">₹{(calculateTotal() / teamMembers).toFixed(2)}</span>
+                                                        </div>
+                                                        <div className="text-xs text-gray-400 mt-2">Split among {teamMembers} players</div>
+                                                    </div>
+
+                                                    <div className="border-t border-gray-700 my-4"></div>
+
+                                                    {/* Payment Button */}
+                                                    <button
+                                                        onClick={() => setShowPaymentModal(true)}
+                                                        disabled={paymentProcessing || !userPhone || !userEmail}
+                                                        className={`w-full py-4 rounded-xl font-bold text-lg transition-all flex items-center justify-center ${
+                                                            paymentProcessing || !userPhone || !userEmail
+                                                                ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                                                                : 'bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white shadow-lg hover:shadow-xl pulse-glow'
+                                                        }`}
+                                                    >
+                                                        {paymentProcessing ? (
+                                                            <>
+                                                                <div className="loader mr-3"></div>
+                                                                Processing...
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Icons.Shield size={20} className="mr-2" />
+                                                                Proceed to Pay
+                                                            </>
+                                                        )}
+                                                    </button>
+
+                                                    {/* Payment Options */}
+                                                    <div className="flex items-center justify-center gap-4 mt-4">
+                                                        <img src="https://upload.wikimedia.org/wikipedia/commons/8/89/Razorpay_logo.svg" alt="Razorpay" className="h-6 opacity-70" />
+                                                        <div className="text-gray-500">•</div>
+                                                        <div className="text-sm text-gray-400">Secured Payment</div>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="text-center py-12">
+                                                    <Icons.Clock size={48} className="text-gray-600 mx-auto mb-4" />
+                                                    <p className="text-gray-400">Please select time slots to continue</p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Payment Confirmation Modal */}
+                    {showPaymentModal && (
+                        <div className="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
+                            <div className="premium-card payment-modal max-w-md w-full p-8">
+                                <div className="text-center mb-6">
+                                    <div className="w-20 h-20 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <Icons.CreditCard size={36} className="text-white" />
+                                    </div>
+                                    <h3 className="heading text-2xl font-bold text-white mb-2">Confirm Payment</h3>
+                                    <p className="text-gray-400">You will be redirected to secure payment gateway</p>
+                                </div>
+
+                                <div className="glassmorphism rounded-2xl p-6 mb-6">
+                                    <div className="flex justify-between mb-4">
+                                        <span className="text-gray-400">Amount to Pay</span>
+                                        <span className="text-3xl font-bold text-green-500">₹{calculateTotal()}</span>
+                                    </div>
+                                    <div className="text-sm text-gray-400 space-y-2">
+                                        <div className="flex justify-between">
+                                            <span>{selectedTurf?.name}</span>
+                                            <span>{selectedSlots.length} Hour{selectedSlots.length > 1 ? 's' : ''}</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span>Date</span>
+                                            <span>{selectedDate}</span>
+                                        </div>
+                                        <div className="border-t border-gray-700 pt-2 mt-2">
+                                            <div className="text-xs text-gray-500">Time Slots:</div>
+                                            <div className="text-white font-semibold">{selectedSlots.join(', ')}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-4">
+                                    <button
+                                        onClick={() => setShowPaymentModal(false)}
+                                        className="flex-1 py-4 rounded-xl font-semibold bg-gray-700 hover:bg-gray-600 text-white transition"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={initiatePayment}
+                                        disabled={paymentProcessing}
+                                        className={`flex-1 py-4 rounded-xl font-semibold transition shadow-lg ${
+                                            paymentProcessing 
+                                            ? 'bg-gray-700 cursor-not-allowed' 
+                                            : 'bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white'
+                                        }`}
+                                    >
+                                        {paymentProcessing ? 'Processing...' : 'Pay Now'}
+                                    </button>
+                                </div>
+
+                                <div className="text-center mt-6">
+                                    <div className="text-xs text-gray-500">Secured by Razorpay • All major cards accepted</div>
+                                    <div className="text-xs text-gray-500 mt-1">UPI • Net Banking • Wallets supported</div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+
+            // Render Admin View
+            const renderAdminView = () => {
+                const todayBookings = getTodayBookings();
+                const totalRevenue = getTotalRevenue();
+
+                return (
+                    <div className="space-y-8 fade-in">
+                        {/* Stats */}
+                        <div className="grid md:grid-cols-4 gap-6">
+                            <div className="stat-card">
+                                <div className="relative z-10">
+                                    <Icons.TrendingUp className="text-green-500 mb-3" size={36} />
+                                    <div className="text-4xl font-bold text-white mb-1">₹{totalRevenue.toLocaleString()}</div>
+                                    <div className="text-sm text-gray-400">Total Revenue</div>
+                                </div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="relative z-10">
+                                    <Icons.Calendar className="text-blue-500 mb-3" size={36} />
+                                    <div className="text-4xl font-bold text-white mb-1">{bookings.length}</div>
+                                    <div className="text-sm text-gray-400">Total Bookings</div>
+                                </div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="relative z-10">
+                                    <Icons.Clock className="text-yellow-500 mb-3" size={36} />
+                                    <div className="text-4xl font-bold text-white mb-1">{todayBookings.length}</div>
+                                    <div className="text-sm text-gray-400">Today's Bookings</div>
+                                </div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="relative z-10">
+                                    <Icons.Users className="text-purple-500 mb-3" size={36} />
+                                    <div className="text-4xl font-bold text-white mb-1">{turfs.filter(t => t.availability).length}/{turfs.length}</div>
+                                    <div className="text-sm text-gray-400">Active Turfs</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Recent Bookings */}
+                        <div className="premium-card p-8">
+                            <h2 className="heading text-2xl font-bold text-white mb-6">Recent Bookings</h2>
+                            <div className="space-y-4">
+                                {bookings.slice(-10).reverse().map(booking => (
+                                    <div key={booking.id} className="glassmorphism rounded-xl p-6 flex items-center gap-6">
+                                        <img src={booking.turfImage} alt={booking.turfName} className="w-20 h-20 object-cover rounded-xl" />
+                                        <div className="flex-1">
+                                            <div className="font-bold text-white text-lg">{booking.turfName}</div>
+                                            <div className="text-sm text-gray-400">{booking.turfLocation}</div>
+                                            <div className="text-xs text-gray-500 mt-1">
+                                                {booking.date} • {booking.slotsDisplay || booking.slot}
+                                                {booking.duration && ` (${booking.duration} ${booking.duration > 1 ? 'Hours' : 'Hour'})`}
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <div className="text-2xl font-bold text-green-500">₹{booking.totalPrice}</div>
+                                            <div className="text-xs text-gray-400">{booking.teamMembers} players</div>
+                                            <div className="badge mt-2" style={{background: 'rgba(16, 185, 129, 0.2)', color: '#10b981'}}>
+                                                <Icons.Check size={14} className="mr-1" />
+                                                Confirmed
+                                            </div>
+                                        </div>
+                                        <div className="text-xs text-gray-500">
+                                            <div>ID: {booking.bookingId}</div>
+                                            <div>Payment: {booking.paymentId}</div>
+                                        </div>
+                                    </div>
+                                ))}
+                                {bookings.length === 0 && (
+                                    <div className="text-center py-12 text-gray-500">
+                                        No bookings yet
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="min-h-screen" style={{background: '#0a0f1e'}}>
+                    {/* Header */}
+                    <div className="sticky top-0 z-40 glassmorphism border-b border-gray-800">
+                        <div className="max-w-7xl mx-auto px-6 py-4">
+                            <div className="flex justify-between items-center">
+                                <div className="flex items-center gap-4">
+                                    <div className="text-5xl">🏏</div>
+                                    <div>
+                                        <h1 className="heading text-3xl font-bold bg-gradient-to-r from-green-400 to-blue-500 bg-clip-text text-transparent">
+                                            TurfHub
+                                        </h1>
+                                        <p className="text-sm text-gray-400">Premium Cricket Grounds</p>
+                                    </div>
+                                </div>
+                                <button
+                                    onClick={() => setView(view === 'user' ? 'admin' : 'user')}
+                                    className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl font-semibold hover:shadow-lg transition"
+                                >
+                                    {view === 'user' ? '👨‍💼 Admin Dashboard' : '👤 User View'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Main Content */}
+                    <div className="max-w-7xl mx-auto px-6 py-8">
+                        {view === 'user' ? renderUserView() : renderAdminView()}
+                    </div>
+
+                    {/* Notifications */}
+                    <div className="fixed top-24 right-6 z-50 space-y-3">
+                        {notifications.map(notif => (
+                            <div key={notif.id} className={`notification glassmorphism rounded-xl p-4 shadow-2xl border ${
+                                notif.type === 'success' ? 'border-green-500' : 'border-red-500'
+                            }`} style={{minWidth: '300px'}}>
+                                <div className="flex items-center gap-3">
+                                    {notif.type === 'success' ? (
+                                        <Icons.Check className="text-green-500" size={24} />
+                                    ) : (
+                                        <Icons.X className="text-red-500" size={24} />
+                                    )}
+                                    <span className="text-white font-semibold">{notif.message}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<TurfBookingApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
